@@ -1,9 +1,14 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace TimePayroll.Entities;
 
 // Модель начисления зарплаты
 public class Payroll
 {
     // Хранит уникальный идентификатор записи
+    [Key]
+    [Column("id")]
     public long Id { get; private set; }
 
     // Хранит идентификатор работника

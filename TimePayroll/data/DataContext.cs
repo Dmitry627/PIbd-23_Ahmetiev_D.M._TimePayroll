@@ -22,8 +22,12 @@ public class DataContext : DbContext
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         var connectionString = Environment.GetEnvironmentVariable("TIMEPAYROLL_CONNECTION_STRING");
-        if (string.IsNullOrWhiteSpace(connectionString))
-            throw new InvalidOperationException("Не задана переменная TIMEPAYROLL_CONNECTION_STRING");
+        // if (string.IsNullOrWhiteSpace(connectionString))
+        //     throw new InvalidOperationException("Не задана переменная TIMEPAYROLL_CONNECTION_STRING");
+        if (string.IsNullOrWhiteSpace(connectionString)) {
+            optionsBuilder.UseNpgsql();
+            return;
+        }
         optionsBuilder.UseNpgsql(connectionString);
     }
 

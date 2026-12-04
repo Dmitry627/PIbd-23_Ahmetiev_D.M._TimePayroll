@@ -1,24 +1,71 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using TimePayroll.Data;
 using TimePayroll.Entities;
-using TimePayroll.Repositories;
 
 namespace TimePayroll.Repositories.Implementations;
 
-// Заглушка репозитория надбавок работников
+// Хранит надбавки сотрудников в PostgreSQL
 public class EmployeeBonusRepository : IEmployeeBonusRepository
 {
-    // Возвращает пустой список надбавок работников для заглушки
+    private readonly Func<DataContext> _createContext;
+    private readonly ILogger<EmployeeBonusRepository> _logger;
+
+    public EmployeeBonusRepository(Func<DataContext> createContext, ILogger<EmployeeBonusRepository> logger)
+    {
+        _createContext = createContext;
+        _logger = logger;
+    }
+
+    // Возвращает список надбавок
     public IEnumerable<EmployeeBonus> ReadEmployeeBonuses()
     {
-        return [];
+        _logger.LogInformation("Чтение списка надбавок");
+        try {
+            using var context = _createContext();
+            var bonuses = context.EmployeeBonuses.AsNoTracking().ToList();
+            _logger.LogInformation("Получено надбавок: {Count}", bonuses.Count);
+            return bonuses;
+        }
+        catch (Exception ex) {
+            _logger.LogError(ex, "Ошибка при чтении списка надбавок");
+            throw;
+        }
     }
 
-    // Заглушка создания надбавки работника без сохранения данных
+    // Добавляет надбавку сотрудника
     public void CreateEmployeeBonus(EmployeeBonus bonus)
     {
+        _logger.LogInformation("Добавление надбавки сотруднику {EmployeeId}, тип {BonusType}, период {StartDate:d}–{EndDate:d}",
+            bonus.EmployeeId, bonus.BonusType, bonus.StartDate, bonus.EndDate);
+        try {
+            using var context = _createContext();
+            context.EmployeeBonuses.Add(bonus);
+            context.SaveChanges();
+            _logger.LogInformation("Добавлена надбавка {BonusId}", bonus.Id);
+        }
+        catch (Exception ex) {
+            _logger.LogError(ex, "Ошибка при добавлении надбавки сотруднику {EmployeeId}", bonus.EmployeeId);
+            throw;
+        }
     }
 
-    // Заглушка удаления надбавки работника без изменения данных
+    // Удаляет существующую надбавку
     public void DeleteEmployeeBonus(EmployeeBonus bonus)
     {
+        _logger.LogInformation("Удаление надбавки {BonusId}", bonus.Id);
+        try {
+            using var context = _createContext();
+            var existing = context.EmployeeBonuses.Find(bonus.Id)
+                ?? throw new InvalidOperationException($"Надбавка с идентификатором {bonus.Id} не найдена.");
+
+            context.EmployeeBonuses.Remove(existing);
+            context.SaveChanges();
+            _logger.LogInformation("Удалена надбавка {BonusId}", bonus.Id);
+        }
+        catch (Exception ex) {
+            _logger.LogError(ex, "Ошибка при удалении надбавки {BonusId}", bonus.Id);
+            throw;
+        }
     }
 }

@@ -1,8 +1,12 @@
-using Unity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Serilog;
+using TimePayroll.Data;
 using TimePayroll.Entities.Enums;
 using TimePayroll.Repositories;
 using TimePayroll.Repositories.Implementations;
 using TimePayroll.Services;
+using Unity;
 
 namespace TimePayroll;
 
@@ -14,13 +18,18 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(CreateContainer().Resolve<MainForm>());
+        using var container = CreateContainer();
+        Application.Run(container.Resolve<MainForm>());
     }
 
     // Создает контейнер Unity и связывает интерфейсы репозиториев с реализациями
     private static IUnityContainer CreateContainer()
     {
         var container = new UnityContainer();
+        container.RegisterInstance<ILoggerFactory>(CreateLoggerFactory());
+        container.RegisterType(typeof(ILogger<>), typeof(Logger<>));
+        container.RegisterType<DataContext>();
+        container.RegisterFactory<Func<DataContext>>(c => () => c.Resolve<DataContext>());
         container.RegisterType<IWorkEntryRepository, WorkEntryRepository>();
         container.RegisterType<IProjectRepository, ProjectRepository>();
         container.RegisterType<IPositionRepository, PositionRepository>();
@@ -31,5 +40,20 @@ internal static class Program
             workCoefficients: new Dictionary<WorkType, decimal>(),
             bonusPercentages: new Dictionary<BonusType, decimal>()));
         return container;
+    }
+
+    // Загружает настройки логирования из папки приложения
+    private static ILoggerFactory CreateLoggerFactory()
+    {
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json")
+            .Build();
+
+        var logger = new LoggerConfiguration()
+            .ReadFrom.Configuration(configuration)
+            .CreateLogger();
+
+        return LoggerFactory.Create(builder => builder.AddSerilog(logger, dispose: true));
     }
 }

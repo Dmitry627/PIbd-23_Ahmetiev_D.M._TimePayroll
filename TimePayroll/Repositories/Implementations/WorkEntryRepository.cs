@@ -1,25 +1,76 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using TimePayroll.Data;
 using TimePayroll.Entities;
-using TimePayroll.Repositories;
 
 namespace TimePayroll.Repositories.Implementations;
 
-// Заглушка репозитория записей рабочего времени
+// Хранит записи рабочего времени в PostgreSQL
 public class WorkEntryRepository : IWorkEntryRepository
 {
-    // Возвращает пустой список записей рабочего времени для заглушки
-    public IEnumerable<WorkEntry> ReadWorkEntries()
+    private readonly Func<DataContext> _createContext;
+    private readonly ILogger<WorkEntryRepository> _logger;
+
+    public WorkEntryRepository(Func<DataContext> createContext, ILogger<WorkEntryRepository> logger)
     {
-        return [];
-    }
-    
-    // Заглушка создания записи рабочего времени без сохранения данных
-    public void CreateWorkEntry(WorkEntry entry)
-    {
+        _createContext = createContext;
+        _logger = logger;
     }
 
-    // Заглушка удаления записи рабочего времени, пока выбрасывает исключение
+    // Возвращает список записей рабочего времени
+    public IEnumerable<WorkEntry> ReadWorkEntries()
+    {
+        _logger.LogInformation("Чтение журнала рабочего времени");
+        try {
+            using var context = _createContext();
+            var entries = context.WorkEntries.AsNoTracking().ToList();
+            _logger.LogInformation("Получено записей рабочего времени: {Count}", entries.Count);
+            return entries;
+        }
+        catch (Exception ex) {
+            _logger.LogError(ex, "Ошибка при чтении журнала рабочего времени");
+            throw;
+        }
+    }
+
+    // Добавляет запись рабочего времени, связывающую сотрудника и проект
+    public void CreateWorkEntry(WorkEntry entry)
+    {
+        _logger.LogInformation("Добавление записи для сотрудника {EmployeeId} по проекту {ProjectId} за {WorkDate:d}, вид работы {WorkType}, часов {Hours}",
+            entry.EmployeeId, entry.ProjectId, entry.WorkDate, entry.WorkType, entry.Hours);
+        try {
+            using var context = _createContext();
+            using var transaction = context.Database.BeginTransaction();
+            context.WorkEntries.Add(entry);
+            context.SaveChanges();
+            transaction.Commit();
+            _logger.LogInformation("Добавлена запись рабочего времени {WorkEntryId}", entry.Id);
+        }
+        catch (Exception ex) {
+            _logger.LogError(ex, "Ошибка при добавлении записи для сотрудника {EmployeeId} по проекту {ProjectId}",
+                entry.EmployeeId, entry.ProjectId);
+            throw;
+        }
+    }
+
+    // Удаляет существующую запись рабочего времени
     public void DeleteWorkEntry(WorkEntry entry)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("Удаление записи рабочего времени {WorkEntryId}", entry.Id);
+        try {
+            using var context = _createContext();
+            using var transaction = context.Database.BeginTransaction();
+            var existing = context.WorkEntries.Find(entry.Id)
+                ?? throw new InvalidOperationException($"Запись рабочего времени с идентификатором {entry.Id} не найдена.");
+
+            context.WorkEntries.Remove(existing);
+            context.SaveChanges();
+            transaction.Commit();
+            _logger.LogInformation("Удалена запись рабочего времени {WorkEntryId}", entry.Id);
+        }
+        catch (Exception ex) {
+            _logger.LogError(ex, "Ошибка при удалении записи рабочего времени {WorkEntryId}", entry.Id);
+            throw;
+        }
     }
 }

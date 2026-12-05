@@ -55,9 +55,22 @@ internal static class Program
     // Загружает настройки логирования из папки приложения
     private static ILoggerFactory CreateLoggerFactory()
     {
+        var applicationDirectory = new DirectoryInfo(AppContext.BaseDirectory);
+        var projectDirectory = applicationDirectory;
+
+        while (projectDirectory is not null &&
+               !File.Exists(Path.Combine(projectDirectory.FullName, "TimePayroll.csproj"))) {
+            projectDirectory = projectDirectory.Parent;
+        }
+
+        var logDirectory = projectDirectory?.FullName ?? applicationDirectory.FullName;
         var configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json")
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Serilog:WriteTo:0:Args:path"] = Path.Combine(logDirectory, "Logs", "timepayroll-.log")
+            })
             .Build();
 
         var logger = new LoggerConfiguration()

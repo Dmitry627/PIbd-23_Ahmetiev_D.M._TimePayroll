@@ -38,15 +38,16 @@ public class WorkEntryRepository : IWorkEntryRepository
     {
         _logger.LogInformation("Добавление записи для сотрудника {EmployeeId} по проекту {ProjectId} за {WorkDate:d}, вид работы {WorkType}, часов {Hours}",
             entry.EmployeeId, entry.ProjectId, entry.WorkDate, entry.WorkType, entry.Hours);
+        using var context = _createContext();
+        using var transaction = context.Database.BeginTransaction();
         try {
-            using var context = _createContext();
-            using var transaction = context.Database.BeginTransaction();
             context.WorkEntries.Add(entry);
             context.SaveChanges();
             transaction.Commit();
             _logger.LogInformation("Добавлена запись рабочего времени {WorkEntryId}", entry.Id);
         }
         catch (Exception ex) {
+            transaction.Rollback();
             _logger.LogError(ex, "Ошибка при добавлении записи для сотрудника {EmployeeId} по проекту {ProjectId}",
                 entry.EmployeeId, entry.ProjectId);
             throw;
@@ -57,9 +58,9 @@ public class WorkEntryRepository : IWorkEntryRepository
     public void DeleteWorkEntry(WorkEntry entry)
     {
         _logger.LogInformation("Удаление записи рабочего времени {WorkEntryId}", entry.Id);
+        using var context = _createContext();
+        using var transaction = context.Database.BeginTransaction();
         try {
-            using var context = _createContext();
-            using var transaction = context.Database.BeginTransaction();
             var existing = context.WorkEntries.Find(entry.Id)
                 ?? throw new InvalidOperationException($"Запись рабочего времени с идентификатором {entry.Id} не найдена.");
 
@@ -69,6 +70,7 @@ public class WorkEntryRepository : IWorkEntryRepository
             _logger.LogInformation("Удалена запись рабочего времени {WorkEntryId}", entry.Id);
         }
         catch (Exception ex) {
+            transaction.Rollback();
             _logger.LogError(ex, "Ошибка при удалении записи рабочего времени {WorkEntryId}", entry.Id);
             throw;
         }

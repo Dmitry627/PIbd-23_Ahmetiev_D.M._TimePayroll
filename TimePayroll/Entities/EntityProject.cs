@@ -1,12 +1,20 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace TimePayroll.Entities;
 
 // Модель проекта
 public class Project
 {
     // Хранит уникальный идентификатор записи
+    [Key]
+    [Column("id")]
     public long Id { get; private set; }
 
     // Хранит название должности или проекта
+    [Required]
+    [MaxLength(100)]
+    [Column("name")]
     public string Name { get; private set; } = string.Empty;
 
     // Хранит тип проекта

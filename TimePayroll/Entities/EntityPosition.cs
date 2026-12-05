@@ -1,12 +1,20 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace TimePayroll.Entities;
 
 // Модель должности
 public class Position
 {
     // Хранит уникальный идентификатор записи
+    [Key]
+    [Column("id")]
     public int Id { get; private set; }
 
-    // Хранит название должности или проекта
+    // Хранит название должности
+    [Required]
+    [MaxLength(50)]
+    [Column("name")]
     public string Name { get; private set; } = string.Empty;
 
     // Хранит почасовую ставку должности

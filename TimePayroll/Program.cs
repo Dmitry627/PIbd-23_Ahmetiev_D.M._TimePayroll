@@ -37,8 +37,18 @@ internal static class Program
         container.RegisterType<IEmployeeBonusRepository, EmployeeBonusRepository>();
         container.RegisterType<IPayrollRepository, PayrollRepository>();
         container.RegisterInstance(new PayrollRates(
-            workCoefficients: new Dictionary<WorkType, decimal>(),
-            bonusPercentages: new Dictionary<BonusType, decimal>()));
+            workCoefficients: new Dictionary<WorkType, decimal>() {
+                { WorkType.Analysis, 1.0m },
+                { WorkType.Development, 1.2m },
+                { WorkType.Testing, 1.0m },
+                { WorkType.SystemSupport, 1.1m }
+            },
+            bonusPercentages: new Dictionary<BonusType, decimal> {
+                { BonusType.Experience, 10m },
+                { BonusType.Qualification, 15m },
+                { BonusType.Performance, 10m },
+                { BonusType.ProjectComplexity, 20m }
+            }));
         return container;
     }
 

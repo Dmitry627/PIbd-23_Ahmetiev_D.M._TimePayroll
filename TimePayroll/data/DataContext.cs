@@ -22,12 +22,8 @@ public class DataContext : DbContext
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         var connectionString = Environment.GetEnvironmentVariable("TIMEPAYROLL_CONNECTION_STRING");
-        // if (string.IsNullOrWhiteSpace(connectionString))
-        //     throw new InvalidOperationException("Не задана переменная TIMEPAYROLL_CONNECTION_STRING");
-        if (string.IsNullOrWhiteSpace(connectionString)) {
-            optionsBuilder.UseNpgsql();
-            return;
-        }
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new InvalidOperationException("Не задана переменная TIMEPAYROLL_CONNECTION_STRING");
         optionsBuilder.UseNpgsql(connectionString);
     }
 
@@ -74,7 +70,7 @@ public class DataContext : DbContext
         modelBuilder.Entity<Project>()
             .HasIndex(project => project.Name)
             .IsUnique();
-            
+
         // Настройка таблицы записей рабочего времени
         modelBuilder.Entity<WorkEntry>()
             .ToTable("work_entry");
@@ -155,7 +151,7 @@ public class DataContext : DbContext
             .Property(payroll => payroll.TotalSalary)
             .HasColumnName("total_salary")
             .HasPrecision(12, 2);
-                
+
         // Настройка связей между таблицами
         modelBuilder.Entity<Employee>()
             .HasOne<Position>()
@@ -175,7 +171,7 @@ public class DataContext : DbContext
         modelBuilder.Entity<WorkEntry>()
             .HasOne(entry => entry.Employee)
             .WithMany();
-        
+
         modelBuilder.Entity<WorkEntry>()
             .HasOne<Project>()
             .WithMany()
@@ -185,7 +181,7 @@ public class DataContext : DbContext
             .HasOne<Employee>()
             .WithMany()
             .HasForeignKey(bonus => bonus.EmployeeId);
-            
+
         modelBuilder.Entity<Payroll>()
             .HasOne<Employee>()
             .WithMany()

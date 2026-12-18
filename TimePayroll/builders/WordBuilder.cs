@@ -78,12 +78,12 @@ internal class WordBuilder
                     Val = new EnumValue<BorderValues>(BorderValues.Single),
                     Size = 12
                 },
-                new BottomBorder
+                new LeftBorder
                 {
                     Val = new EnumValue<BorderValues>(BorderValues.Single),
                     Size = 12
                 },
-                new LeftBorder
+                new BottomBorder
                 {
                     Val = new EnumValue<BorderValues>(BorderValues.Single),
                     Size = 12
@@ -106,6 +106,10 @@ internal class WordBuilder
             )
         ));
 
+        table.AppendChild(new TableGrid(
+            widths.Select(width => new GridColumn { Width = width.ToString() })
+        ));
+
         var headerRow = new TableRow();
 
         for (var index = 0; index < widths.Length; index++) {
@@ -113,7 +117,8 @@ internal class WordBuilder
                 new TableCellProperties(
                     new TableCellWidth
                     {
-                        Width = widths[index].ToString()
+                        Width = widths[index].ToString(),
+                        Type = TableWidthUnitValues.Dxa
                     }),
                 new Paragraph(
                     new Run(

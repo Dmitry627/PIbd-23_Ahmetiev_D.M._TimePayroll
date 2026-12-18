@@ -17,10 +17,7 @@ public class PdfWorkTimeReport
     private readonly ILogger<PdfWorkTimeReport> _logger;
 
     // Принимает репозитории и логгер отчета
-    public PdfWorkTimeReport(
-        IWorkEntryRepository workEntryRepository,
-        IProjectRepository projectRepository,
-        ILogger<PdfWorkTimeReport> logger)
+    public PdfWorkTimeReport(IWorkEntryRepository workEntryRepository, IProjectRepository projectRepository, ILogger<PdfWorkTimeReport> logger)
     {
         _workEntryRepository = workEntryRepository ?? throw new ArgumentNullException(nameof(workEntryRepository));
         _projectRepository = projectRepository ?? throw new ArgumentNullException(nameof(projectRepository));

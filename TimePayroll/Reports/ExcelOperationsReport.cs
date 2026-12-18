@@ -23,12 +23,7 @@ public class ExcelOperationsReport
     private readonly ILogger<ExcelOperationsReport> _logger;
 
     // Принимает репозитории и логгер отчета
-    public ExcelOperationsReport(
-        IEmployeeRepository employeeRepository,
-        IWorkEntryRepository workEntryRepository,
-        IEmployeeBonusRepository bonusRepository,
-        IPayrollRepository payrollRepository,
-        ILogger<ExcelOperationsReport> logger)
+    public ExcelOperationsReport(IEmployeeRepository employeeRepository, IWorkEntryRepository workEntryRepository, IEmployeeBonusRepository bonusRepository, IPayrollRepository payrollRepository, ILogger<ExcelOperationsReport> logger)
     {
         _employeeRepository = employeeRepository ?? throw new ArgumentNullException(nameof(employeeRepository));
         _workEntryRepository = workEntryRepository ?? throw new ArgumentNullException(nameof(workEntryRepository));

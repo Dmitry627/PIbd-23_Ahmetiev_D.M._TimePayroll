@@ -116,5 +116,58 @@ namespace TimePayroll
                 );
             }
         }
+
+        // Открывает форму отчета о рабочем времени
+        private void PdfWorkTimeToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try {
+                using var form = _container.Resolve<FormPdfWorkTimeReport>();
+                form.ShowDialog(this);
+            }
+            catch (Exception ex) {
+                MessageBox.Show(
+                    this,
+                    ex.Message,
+                    "Не удалось открыть форму отчёта",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+        // Открывает форму отчета по операциям
+        private void ExcelOperationsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try {
+                using var form = _container.Resolve<FormExcelOperationsReport>();
+                form.ShowDialog(this);
+            }
+            catch (Exception ex) {
+                MessageBox.Show(
+                    this,
+                    ex.Message,
+                    "Не удалось открыть форму отчёта",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+        private void WordReferenceToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try {
+                using var form = _container.Resolve<FormWordReferenceReport>();
+                form.ShowDialog(this);
+            }
+            catch (Exception ex) {
+                MessageBox.Show(
+                    this,
+                    ex.Message,
+                    "Не удалось открыть форму отчёта",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
     }
 }

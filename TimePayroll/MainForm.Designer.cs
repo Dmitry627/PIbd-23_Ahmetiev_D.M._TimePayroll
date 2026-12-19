@@ -31,6 +31,9 @@ namespace TimePayroll
             надбавкиСотрудникамToolStripMenuItem = new ToolStripMenuItem();
             начислениеЗарплатыToolStripMenuItem = new ToolStripMenuItem();
             отчетыToolStripMenuItem = new ToolStripMenuItem();
+            справочникиВWordToolStripMenuItem = new ToolStripMenuItem();
+            операцииВExcelToolStripMenuItem = new ToolStripMenuItem();
+            рабочееВремяВPdfToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             SuspendLayout();
             // 
@@ -101,9 +104,31 @@ namespace TimePayroll
             // 
             // отчетыToolStripMenuItem
             // 
+            отчетыToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { справочникиВWordToolStripMenuItem, операцииВExcelToolStripMenuItem, рабочееВремяВPdfToolStripMenuItem });
             отчетыToolStripMenuItem.Name = "отчетыToolStripMenuItem";
             отчетыToolStripMenuItem.Size = new Size(60, 20);
             отчетыToolStripMenuItem.Text = "Отчеты";
+            // 
+            // справочникиВWordToolStripMenuItem
+            // 
+            справочникиВWordToolStripMenuItem.Name = "справочникиВWordToolStripMenuItem";
+            справочникиВWordToolStripMenuItem.Size = new Size(190, 22);
+            справочникиВWordToolStripMenuItem.Text = "Справочники в Word";
+            справочникиВWordToolStripMenuItem.Click += WordReferenceToolStripMenuItem_Click;
+            // 
+            // операцииВExcelToolStripMenuItem
+            // 
+            операцииВExcelToolStripMenuItem.Name = "операцииВExcelToolStripMenuItem";
+            операцииВExcelToolStripMenuItem.Size = new Size(190, 22);
+            операцииВExcelToolStripMenuItem.Text = "Операции в Excel";
+            операцииВExcelToolStripMenuItem.Click += ExcelOperationsToolStripMenuItem_Click;
+            // 
+            // рабочееВремяВPdfToolStripMenuItem
+            // 
+            рабочееВремяВPdfToolStripMenuItem.Name = "рабочееВремяВPdfToolStripMenuItem";
+            рабочееВремяВPdfToolStripMenuItem.Size = new Size(190, 22);
+            рабочееВремяВPdfToolStripMenuItem.Text = "Рабочее время в PDF";
+            рабочееВремяВPdfToolStripMenuItem.Click += PdfWorkTimeToolStripMenuItem_Click;
             // 
             // MainForm
             // 
@@ -145,5 +170,10 @@ namespace TimePayroll
         private ToolStripMenuItem начислениеЗарплатыToolStripMenuItem;
         // Хранит пункт меню отчетов
         private ToolStripMenuItem отчетыToolStripMenuItem;
+        private ToolStripMenuItem справочникиВWordToolStripMenuItem;
+        // Хранит пункт меню Excel-отчета
+        private ToolStripMenuItem операцииВExcelToolStripMenuItem;
+        // Хранит пункт меню PDF-отчета
+        private ToolStripMenuItem рабочееВремяВPdfToolStripMenuItem;
     }
 }

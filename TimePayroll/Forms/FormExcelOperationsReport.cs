@@ -1,4 +1,5 @@
 using TimePayroll.Reports;
+using TimePayroll.Repositories;
 using Unity;
 
 namespace TimePayroll.Forms;
@@ -10,10 +11,25 @@ public partial class FormExcelOperationsReport : Form
     private readonly IUnityContainer _container;
 
     // Создает форму и получает контейнер Unity
-    public FormExcelOperationsReport(IUnityContainer container)
+    public FormExcelOperationsReport(IUnityContainer container, IEmployeeRepository employeeRepository)
     {
         InitializeComponent();
         _container = container ?? throw new ArgumentNullException(nameof(container));
+        ArgumentNullException.ThrowIfNull(employeeRepository);
+
+        var employees = employeeRepository.ReadEmployees()
+            .OrderBy(employee => employee.SecondName)
+            .ThenBy(employee => employee.FirstName)
+            .ThenBy(employee => employee.Id)
+            .Select(employee => new {
+                Id = (long?)employee.Id,
+                Name = $"{employee.SecondName} {employee.FirstName} (ID {employee.Id})"
+            })
+            .ToList();
+        employees.Insert(0, new { Id = (long?)null, Name = "Все сотрудники" });
+        comboBoxEmployee.DisplayMember = "Name";
+        comboBoxEmployee.ValueMember = "Id";
+        comboBoxEmployee.DataSource = employees;
     }
 
     // Создает Excel-отчет за выбранный период
@@ -43,7 +59,8 @@ public partial class FormExcelOperationsReport : Form
 
         try {
             var report = _container.Resolve<ExcelOperationsReport>();
-            var result = report.CreateExcel(dialog.FileName, startDate, endDate);
+            var employeeId = comboBoxEmployee.SelectedValue as long?;
+            var result = report.CreateExcel(dialog.FileName, startDate, endDate, employeeId);
 
             if (result) {
                 MessageBox.Show(

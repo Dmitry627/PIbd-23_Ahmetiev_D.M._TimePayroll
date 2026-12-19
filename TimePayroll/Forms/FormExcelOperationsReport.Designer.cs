@@ -20,6 +20,8 @@ partial class FormExcelOperationsReport
         labelEndDate = new Label();
         dateTimePickerStart = new DateTimePicker();
         dateTimePickerEnd = new DateTimePicker();
+        labelEmployee = new Label();
+        comboBoxEmployee = new ComboBox();
         buttonBuild = new Button();
         SuspendLayout();
         // 
@@ -57,12 +59,27 @@ partial class FormExcelOperationsReport
         dateTimePickerEnd.Size = new Size(140, 23);
         dateTimePickerEnd.TabIndex = 3;
         // 
+        // labelEmployee
+        //
+        labelEmployee.AutoSize = true;
+        labelEmployee.Location = new Point(12, 90);
+        labelEmployee.Name = "labelEmployee";
+        labelEmployee.Text = "Сотрудник";
+        //
+        // comboBoxEmployee
+        //
+        comboBoxEmployee.DropDownStyle = ComboBoxStyle.DropDownList;
+        comboBoxEmployee.Location = new Point(137, 86);
+        comboBoxEmployee.Name = "comboBoxEmployee";
+        comboBoxEmployee.Size = new Size(200, 23);
+        comboBoxEmployee.TabIndex = 4;
+        //
         // buttonBuild
-        // 
-        buttonBuild.Location = new Point(137, 90);
+        //
+        buttonBuild.Location = new Point(197, 125);
         buttonBuild.Name = "buttonBuild";
         buttonBuild.Size = new Size(140, 23);
-        buttonBuild.TabIndex = 4;
+        buttonBuild.TabIndex = 5;
         buttonBuild.Text = "Создать отчёт";
         buttonBuild.UseVisualStyleBackColor = true;
         buttonBuild.Click += buttonBuild_Click;
@@ -71,8 +88,10 @@ partial class FormExcelOperationsReport
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(305, 135);
+        ClientSize = new Size(355, 170);
         Controls.Add(buttonBuild);
+        Controls.Add(comboBoxEmployee);
+        Controls.Add(labelEmployee);
         Controls.Add(dateTimePickerEnd);
         Controls.Add(dateTimePickerStart);
         Controls.Add(labelEndDate);
@@ -88,5 +107,7 @@ partial class FormExcelOperationsReport
     private Label labelEndDate;
     private DateTimePicker dateTimePickerStart;
     private DateTimePicker dateTimePickerEnd;
+    private Label labelEmployee;
+    private ComboBox comboBoxEmployee;
     private Button buttonBuild;
 }

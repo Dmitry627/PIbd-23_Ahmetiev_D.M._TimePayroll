@@ -33,14 +33,14 @@ public class ExcelOperationsReport
     }
 
     // Создает отчет по операциям за выбранный период включительно
-    public bool CreateExcel(string filePath, DateTime startDate, DateTime endDate)
+    public bool CreateExcel(string filePath, DateTime startDate, DateTime endDate, long? employeeId = null)
     {
         try {
             startDate = startDate.Date;
             endDate = endDate.Date;
             _logger.LogInformation(
-                "Создание Excel-отчета {FilePath} за период {StartDate:yyyy-MM-dd} - {EndDate:yyyy-MM-dd}",
-                filePath, startDate, endDate);
+                "Создание Excel-отчета {FilePath} за период {StartDate:yyyy-MM-dd} - {EndDate:yyyy-MM-dd}, сотрудник {EmployeeId}",
+                filePath, startDate, endDate, employeeId);
 
             if (startDate > endDate)
                 throw new ArgumentException("Начало периода не может быть позже окончания");
@@ -63,7 +63,14 @@ public class ExcelOperationsReport
                 .GroupBy(payroll => payroll.EmployeeId)
                 .ToDictionary(group => group.Key, group => group.Sum(payroll => payroll.TotalSalary));
 
-            var employees = _employeeRepository.ReadEmployees()
+            var selectedEmployees = _employeeRepository.ReadEmployees()
+                .Where(employee => !employeeId.HasValue || employee.Id == employeeId.Value)
+                .ToList();
+
+            if (employeeId.HasValue && selectedEmployees.Count == 0)
+                throw new InvalidOperationException("Выбранный сотрудник не найден");
+
+            var employees = selectedEmployees
                 .Select(employee => new {
                     employee.Id,
                     employee.FirstName,
@@ -98,6 +105,9 @@ public class ExcelOperationsReport
             new ExcelBuilder(filePath)
                 .AddHeader("Отчет по операциям работников")
                 .AddParagraph($"Период с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy}")
+                .AddParagraph(employeeId.HasValue
+                    ? $"Сотрудник: {selectedEmployees[0].SecondName} {selectedEmployees[0].FirstName} (ID {employeeId.Value})"
+                    : "Сотрудники: все")
                 .AddParagraph("Начисления за полные месяцы, пересекающие период")
                 .AddTable(new[] { 10, 22, 22, 14, 23, 18 }, rows)
                 .Build();
